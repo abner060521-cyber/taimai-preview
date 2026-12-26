@@ -226,11 +226,15 @@
   });
   function jumpTo(section,destination){
     const target=section.getBoundingClientRect().top;
-    if(Math.abs(target-$('.reel').getBoundingClientRect().bottom)<2)return;
+    const distance=Math.abs(target-$('.reel').getBoundingClientRect().bottom);
+    if(distance<2)return;
     remember();
     const jump={href:location.href};
     history.pushState({parentPage:current(),jump},'',destination||'#'+section.id);
-    section.scrollIntoView({block:'start'});
+    // A distant chapter link must not play every intervening animation.
+    const near=distance<=innerHeight*1.2;
+    const smooth=near&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    section.scrollIntoView({block:'start',behavior:smooth?'smooth':'instant'});
     update();
   }
   Taimai.jumpTo=jumpTo;

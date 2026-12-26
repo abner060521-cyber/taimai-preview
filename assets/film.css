@@ -1,16 +1,20 @@
 /* Native scroll keeps the archive readable without animation. */
+html{scroll-behavior:auto}
 body[data-page=anniversary]{--deep:#061611;--paper:#f7f5ef;--gilt:#f0d5a2;--deck:calc(var(--bar) + 48px);--screen:calc(100svh - var(--deck));background:var(--deep)}
 [data-page=anniversary] main{background:var(--deep);color:white;overflow-anchor:none}
 [data-page=anniversary] :is(.topline,.floating),.defs{display:none}
 [data-page=anniversary] main :is(:target,.frame,.instructions article){scroll-margin-top:var(--deck)}
-.reel{position:sticky;top:var(--bar);display:flex;align-items:center;gap:22px;justify-content:space-between;height:48px;padding-inline:5vw;background:rgba(6,22,17,.96);z-index:10;border-bottom:1px solid #ffffff20;color:white;font-size:13px}
+.reel{position:sticky;top:var(--bar);display:flex;align-items:center;gap:22px;justify-content:space-between;height:48px;padding-inline:5vw;background:var(--deep);z-index:10;border-bottom:1px solid #ffffff20;color:white;font-size:13px}
 .reel>a{font-size:13px;letter-spacing:.08em;font-weight:bold;white-space:nowrap}
 .reel i{font:italic 21px Georgia;color:var(--gilt)}
 .reel>div{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,36px)}
 .reel div a{padding:12px 0;color:#c7d2ce}
 .reel div a:is(:hover,[aria-current]){color:var(--gilt)}
 #year{font-variant-numeric:tabular-nums;color:var(--gilt);min-width:66px;height:40px;text-align:center;background:#061611;border:0;font-size:15px;cursor:pointer}
-.reel:after{content:"";position:absolute;bottom:0;inset-inline-start:0;width:var(--progress,0%);height:2px;background:var(--gilt)}
+.reel:after{content:"";position:absolute;bottom:0;inset-inline-start:0;width:100%;transform:scaleX(var(--progress,0));transform-origin:left;height:2px;background:var(--gilt)}
+[dir=rtl] .reel:after{transform-origin:right}
+.film-measure{position:absolute;inset:0 auto auto 0;width:0;height:var(--screen);visibility:hidden;pointer-events:none}
+[data-page=anniversary] .btn{transition-property:background-color,border-color,color,transform}
 .frame{position:relative;isolation:isolate;overflow:clip}
 .scene{overflow:hidden;position:relative;isolation:isolate;background:var(--fill,var(--deep));color:var(--type,#fff);transform:translateY(var(--drift,0)) scale(var(--scale,1));border-radius:var(--round,0);opacity:var(--exposure,1)}
 .stage{width:min(86%,1320px);margin:auto;display:grid;align-items:center;gap:5vw;padding-block:clamp(60px,9svh,132px);min-height:var(--screen)}
@@ -68,6 +72,7 @@ img[src*="archive-06"],img[src*="archive-10"]{filter:url(#clarity)}
 .people{display:grid;justify-items:center;position:relative}
 .people .relic{width:min(40svh,70%,410px)}
 .counter{font-size:clamp(84px,11vw,160px);line-height:1;margin-top:-.38em;z-index:1;color:var(--gilt);text-shadow:0 2px 24px #081d17}
+.collective .scene,.collection .scene{transform:none;opacity:1;border-radius:0}
 .collective .stage,.collection .stage{gap:42px}
 .collective .lines,.collection .lines{text-align:center}.collective .lines>*,.collection .lines>*{margin-inline:auto}
 .partners-grid{grid-template-columns:repeat(6,minmax(0,1fr));margin:0}
@@ -77,10 +82,10 @@ img[src*="archive-06"],img[src*="archive-10"]{filter:url(#clarity)}
 .craft .stage{min-height:85svh}
 .macro{overflow:hidden;border-radius:8px}
 .macro img{width:100%;height:min(64svh,650px);object-fit:cover;transform:scale(var(--lens,1))}
-.engineering{background:var(--fill);display:grid;grid-template-columns:55% 45%;position:relative;padding:0 6vw;color:white}
+.engineering{isolation:isolate;background:var(--fill);display:grid;grid-template-columns:55% 45%;position:relative;padding:0 6vw;color:white}
 .rig{position:sticky;top:var(--deck);align-self:start;height:var(--screen);display:grid;justify-items:center;align-content:center;color:#e9cf9b}
-.rig div{width:min(100%,88svh);perspective:1150px}
-.rig svg{display:block;width:100%;transform:rotateX(var(--tilt,0deg)) rotateZ(var(--spin,0deg));filter:drop-shadow(0 28px 18px #0005)}
+.rig div{width:min(100%,88svh);transform:perspective(1150px) rotateX(var(--tilt,0deg)) rotateZ(var(--spin,0deg))}
+.rig svg{display:block;width:100%;color:var(--gilt);filter:drop-shadow(0 28px 18px #0005)}
 .rig small{margin-top:6vh;text-align:center}
 .draft,.test-line{opacity:0}
 .instructions article{display:flex;align-items:center;min-height:var(--screen);padding:10vh 0;padding-inline-start:6vw}
@@ -102,6 +107,7 @@ img[src*="archive-06"],img[src*="archive-10"]{filter:url(#clarity)}
  .reel div a{font-size:12px}
 }
 @media(max-width:830px){
+ [data-page=anniversary] .header{background:#fafafa;backdrop-filter:none;-webkit-backdrop-filter:none}
  .reel>a{display:none}.reel>div{width:100%;gap:5px;justify-content:space-around;text-align:center}
  .reel div a{font-size:11px;line-height:1.2;display:grid;align-items:center;padding:2px 0;min-height:42px}
  .stage{width:88%;padding-block:54px;gap:34px}
@@ -121,6 +127,9 @@ img[src*="archive-06"],img[src*="archive-10"]{filter:url(#clarity)}
  .partners-grid a{height:100px;padding:10px 6px}.partners-grid a img{max-height:62px;max-width:98%}
  .macro img{height:35svh}
  .engineering{padding:0;background:#0b1416}
+ .rig svg{filter:none}
+ .rig div{max-width:calc(var(--screen)*.56)}
+ .editions .zoom img{transition:none}
  .rig{height:calc(var(--screen)*.46);z-index:1;background:linear-gradient(#111b1d 92%,transparent)}
  .rig div{width:min(78%,46svh)}.rig small{margin-top:2vh;font-size:10px}
  .instructions article{padding:9svh 6vw;min-height:calc(var(--screen)*.68);scroll-margin-top:calc(var(--deck) + var(--screen)*.46)!important}
@@ -137,10 +146,9 @@ img[src*="archive-06"],img[src*="archive-10"]{filter:url(#clarity)}
  .instructions article{min-height:auto;padding-block:42px;scroll-margin-top:var(--deck)!important}
  .engineering{grid-template-columns:100%}
  .instructions article{padding-inline:6vw}
- .rig div{width:min(75%,490px)}
+ .rig div{width:min(75%,490px);max-width:none}
 }
 
-.plate,.rim{filter:sepia(calc(.58 * var(--coat,0))) saturate(calc(1 + var(--coat,0))) brightness(calc(1 - .18 * var(--coat,0)))}
 
 .texture img{opacity:.32}
 .texture::after{background:linear-gradient(110deg,#06100ec9,#071a1244)}
