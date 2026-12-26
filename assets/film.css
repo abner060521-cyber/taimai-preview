@@ -53,12 +53,18 @@ time em{font:normal .24em Arial;letter-spacing:-.025em}
 .relic.zoom img,.pair img,.viewer-body>img[src*="archive-"]{width:100%;aspect-ratio:1;object-fit:cover;clip-path:circle(48.4%);transition:none}
 .relic.zoom:hover img{scale:1}
 .relic.zoom>span{inset-inline-end:5%;bottom:5%;border:1px solid #243a311f}
-#y2006 .relic,#y2010 .relic{max-width:clamp(228px,21vw,310px)}
-#y2006 .relic:after,#y2010 .relic:after{inset:-23%;border-style:dashed;opacity:.3}
-#y2006 .relic:before,#y2010 .relic:before{inset:-13%}
-img[src*="archive-06"],img[src*="archive-10"]{filter:url(#clarity)}
+#y2010 .relic{max-width:clamp(228px,21vw,310px)}
+#y2010 .relic:after{inset:-23%;border-style:dashed;opacity:.3}
+#y2010 .relic:before{inset:-13%}
+.relic.zoom img,.pair img{height:auto}
+img[src*="archive-10"]{filter:url(#clarity)}
 .viewer-body>img[src*="archive-"]{max-width:min(70vw,66svh);margin:auto;height:auto}
-.viewer-body>img:is([src*="archive-06"],[src*="archive-10"]){max-width:min(360px,74vw)}
+.viewer-body>img[src*="archive-10"]{max-width:min(360px,74vw)}
+.viewer-body>img[src*="archive-06"]{max-width:min(90vw,max(190px,calc(90dvh - 214px)))}
+@media(max-width:600px) and (min-height:500px){
+ .viewer-body:has(>img[src*="archive-"]){padding:52px 10px 22px;text-align:center}
+ .viewer-body:has(>img[src*="archive-"]) .viewer-controls{justify-content:center}
+}
 .panorama .lines{grid-column:1/-1;max-width:750px}
 .panorama .vista:after{background:linear-gradient(70deg,#031b14f2,#051a14a1 45%,#08291b26)}
 [dir=rtl] .panorama .vista:after{transform:scaleX(-1)}
