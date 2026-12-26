@@ -11,11 +11,78 @@
   const header=$('.header'), yearSelect=$('#year'), counter=$('.counter');
   const drawing=$('svg',rig),draft=$('.draft',rig),plate=$('.plate',rig),rim=$('.rim',rig);
   const scan=$('#scan rect',rig),testLine=$('.test-line',rig);
-  // Match the CSS stage even as the mobile browser controls expand or collapse.
+  // Mobile browser toolbars can resize even svh in embedded web views.
+  // Size the entire story with the same unit for the duration of a gesture.
+  const engineering=$('.engineering'), products=$$('.editions article');
   const viewport=document.createElement('span');
   viewport.className='film-measure';
   viewport.setAttribute('aria-hidden','true');
   reel.append(viewport);
+  const mobile=()=>innerWidth<=830||matchMedia('(pointer:coarse)').matches;
+  const saved=history.state?.resume;
+  let width=innerWidth, heightPx=innerHeight;
+  const transient=h=>Math.abs(innerHeight-h)<=Math.max(180,h*.28);
+  if(mobile()&&saved?.width===width&&transient(saved.heightPx))heightPx=saved.heightPx;
+  function sizeStory(){
+    document.body.style.setProperty('--film-vh',heightPx/100+'px');
+    engineering.classList.toggle('compact',heightPx<=560||reduce.matches);
+  }
+  sizeStory();
+  const measure=()=>sections.map(el=>({el,r:el.getBoundingClientRect()}));
+  let lastPosition;
+  function position(data=measure()){
+    const base={y:scrollY,width,heightPx};
+    if(scrollY<=0)return base;
+    const bar=header.offsetHeight+reel.offsetHeight;
+    const mid=bar+(heightPx-bar)*.5;
+    const snap=data.find(({r})=>Math.abs(r.top-bar)<2);
+    let part=snap||data.find(({r})=>r.top<=mid&&r.bottom>mid);
+    if(!part){
+      // The mobile diagram precedes the first instruction in normal flow.
+      const e=engineering.getBoundingClientRect();
+      if(e.top<=mid&&e.bottom>mid)part={el:engineering,r:e};
+      else return {...base,end:document.documentElement.scrollHeight-scrollY};
+    }
+    const {el,r}=part;
+    let target=r,index=-1;
+    if(!snap&&el.id==='collection'&&width<=830){
+      index=products.findIndex(item=>{
+        const box=item.getBoundingClientRect();
+        return box.top<=mid+20&&box.bottom>mid-20;
+      });
+      if(index!==-1)target=products[index].getBoundingClientRect();
+    }
+    return {...base,id:el.id||'engineering',index,offset:target.top,
+      fraction:(mid-target.top)/target.height,snap:!!snap};
+  }
+  function restore(pos){
+    if(!pos)return;
+    const el=pos.index>=0&&innerWidth<=830?products[pos.index]:
+      pos.id==='engineering'?engineering:document.getElementById(pos.id);
+    let y=pos.y;
+    if(el){
+      const bar=header.offsetHeight+reel.offsetHeight;
+      const rect=el.getBoundingClientRect();
+      const mid=bar+(heightPx-bar)*.5;
+      const rotated=pos.width!==width||pos.heightPx!==heightPx;
+      const offset=pos.snap?bar:rotated?mid-rect.height*limit(pos.fraction):pos.offset;
+      y=scrollY+rect.top-offset;
+    }else if(pos.end!=null)y=document.documentElement.scrollHeight-pos.end;
+    scrollTo({top:y,behavior:'instant'});
+    schedule();
+  }
+  Taimai.filmPosition=position;
+  Taimai.restoreFilm=restore;
+  function resizeStory(){
+    // No scroll writes on toolbar changes. Rotation and true resizes reflow
+    // around the section that was visible before the viewport changed.
+    if(innerWidth===width&&(innerHeight===heightPx||mobile()&&transient(heightPx)))return;
+    const pos=lastPosition;
+    width=innerWidth;heightPx=innerHeight;
+    sizeStory();
+    restore(pos);
+    schedule();
+  }
   // Change the metal gradients directly. SVG group filters can lose their
   // rendered surface on WebKit as the sticky drawing crosses its boundary.
   const rgb=hex=>hex.slice(1).match(/../g).map(pair=>parseInt(pair,16));
@@ -55,8 +122,10 @@
     const height=Math.max(1,viewport.offsetHeight||innerHeight-start);
     const bottom=start+height,mid=start+height*.5;
     const stick=getComputedStyle(rig).position==='sticky';
-    const center=mid+(stick&&innerWidth<=830?rig.offsetHeight*.43:0);
-    const data=sections.map(el=>({el,r:el.getBoundingClientRect()}));
+    const narrow=innerWidth<=830;
+    const center=mid+(stick&&narrow?rig.offsetHeight*.43:0);
+    const data=measure();
+    if(innerWidth===width)lastPosition=position(data);
     const total=data.at(-1).r.bottom-data[0].r.top-height;
     let active=0,phase=0;
     for(const [i,{el,r}] of data.entries()){
@@ -81,7 +150,7 @@
       const incoming=ease((r.top-start)/height);
       const exit=ease((bottom-r.bottom)/height);
       const reading=el.id==='collection'||el.id==='together'||r.height>height*1.1;
-      const key=reading?'reading:'+incoming:incoming-exit;
+      const key=reading?'reading:'+incoming:narrow?'mobile:'+(incoming-exit):incoming-exit;
       if(previous.get(el)===key)continue;
       previous.set(el,key);
       if(reading){
@@ -90,6 +159,11 @@
         continue;
       }
       const amount=Math.max(incoming,exit);
+      if(narrow){
+        // Keep text readable even if the compositor outruns a JS frame.
+        set(el,{rise:(incoming*27-exit*14)+'px',light:1-amount*.32});
+        continue;
+      }
       set(el,{
         drift:Math.round(Math.min(height*.31,Math.max(0,bottom-r.bottom)*.31))+'px',
         scale:1-incoming*.107-exit*.047,round:amount*34+'px',exposure:1-exit*.54-incoming*.25,
@@ -121,17 +195,11 @@
   };
   $('#year').onblur=schedule;
   let anchor;
-  $('#language').addEventListener('change',()=>{
-    const center=innerHeight*.55;
-    const el=sections.find(s=>{const b=s.getBoundingClientRect();return b.top<=center&&b.bottom>center});
-    if(el)anchor={el,position:(center-el.getBoundingClientRect().top)/el.offsetHeight,center};
-  },true);
+  document.addEventListener('beforetranslate',()=>{anchor=position()});
   document.addEventListener('translated',()=>{
-    if(anchor&&scrollY>0){
-      const {el,position,center}=anchor;
-      scrollBy({top:el.getBoundingClientRect().top+el.offsetHeight*position-center,behavior:'instant'});
-    }
-    anchor=null;schedule();
+    restore(anchor);
+    anchor=null;
+    schedule();
   });
   input.oninput=()=>{set(pair,{part:input.value+'%'});input.setAttribute('aria-valuetext','2006 · '+input.value+'% / 2023 · '+(100-input.value)+'%')};
   input.oninput();
@@ -142,11 +210,11 @@
     catch{prompt(t('copy'),url)}
   };
   window.addEventListener('scroll',schedule,{passive:true});
-  window.addEventListener('resize',schedule);
+  window.addEventListener('resize',resizeStory);
   window.addEventListener('pageshow',schedule);
   const resize=new ResizeObserver(schedule);
   resize.observe($('main'));
   resize.observe(viewport);
-  reduce.addEventListener('change',schedule);
+  reduce.addEventListener('change',()=>{sizeStory();restore(lastPosition);schedule()});
   draw();
 })();

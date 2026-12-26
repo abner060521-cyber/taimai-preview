@@ -22,6 +22,7 @@
   }
   Object.assign(window.Taimai,{$,$$,t,storage,show,node});
   function setLang(code,save=true){
+    document.dispatchEvent(new Event('beforetranslate'));
     lang=Object.hasOwn(dict,code)?code:'en';
     document.documentElement.lang=lang;
     document.documentElement.dir=lang==='ar'?'rtl':'ltr';
@@ -185,19 +186,13 @@
     }
   };
   function remember(){
-    const mid=innerHeight*.52;
-    const section=story?[...document.querySelectorAll('.frame,.instructions article')].find(section=>{
-      const rect=section.getBoundingClientRect();
-      return rect.top<=mid&&rect.bottom>mid;
-    }):null;
-    merge({resume:{y:scrollY,id:section?.id,offset:section?.getBoundingClientRect().top}});
+    merge({resume:story&&Taimai.filmPosition?Taimai.filmPosition():{y:scrollY}});
   }
   function restore(){
     const pos=history.state?.resume;
     if(!pos||history.state?.wall)return;
-    const section=pos.id&&document.getElementById(pos.id);
-    const y=section?scrollY+section.getBoundingClientRect().top-pos.offset:pos.y;
-    scrollTo({top:y,behavior:'instant'});
+    if(story&&Taimai.restoreFilm)Taimai.restoreFilm(pos);
+    else scrollTo({top:pos.y,behavior:'instant'});
     merge({resume:null});
   }
   document.addEventListener('click',e=>{
@@ -217,7 +212,8 @@
     }
     if(!a.href.startsWith(url(''))||!destination.endsWith('.html')||page==='404')return;
     if(a.pathname===location.pathname&&a.search===location.search)return;
-    if(!storyLink&&!a.closest('main,dialog'))return;
+    const fromStory=story&&destination!=='index.html';
+    if(!storyLink&&!fromStory&&!a.closest('main,dialog'))return;
     if(page==='index'&&!storyLink&&destination!=='partners.html')return;
     remember();
     storage.set('nextParent',{to:a.href,until:Date.now()+30000,from:{
