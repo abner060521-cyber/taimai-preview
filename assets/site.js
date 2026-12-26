@@ -83,14 +83,36 @@
       let index=list.indexOf(source);
       const caption=node('p',source.alt);
       const controls=node('div',null,'viewer-controls');
+      const album=group.classList.contains('album');
+      const position=node('span',null,'album-position');
+      if(album){
+        position.dir='ltr';
+        caption.setAttribute('aria-live','polite');
+        position.textContent=(index+1)+' / '+list.length;
+        controls.dir='ltr';
+      }
       for(const n of [-1,1]){
         const b=node('button',n===1?'→':'←','btn');
         b.setAttribute('aria-label',t(n===1?'next':'prev'));
         b.onclick=()=>{
           index=(index+n+list.length)%list.length;
           copy.src=list[index].src;copy.alt=caption.textContent=list[index].alt;
+          if(album){
+            position.textContent=(index+1)+' / '+list.length;
+            viewer.setAttribute('aria-label',copy.alt);
+          }
         };
         controls.append(b);
+        if(album&&n===-1)controls.append(position);
+      }
+      if(album){
+        const navigate=e=>{
+          if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+          e.preventDefault();
+          (e.key==='ArrowLeft'?controls.firstElementChild:controls.lastElementChild).click();
+        };
+        viewer.addEventListener('keydown',navigate);
+        viewer.addEventListener('close',()=>viewer.removeEventListener('keydown',navigate),{once:true});
       }
       show(copy,caption,...(list.length>1?[controls]:[]));
     }

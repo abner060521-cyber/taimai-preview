@@ -4,7 +4,7 @@
   const sections=[...frames.slice(0,-2),...steps,...frames.slice(-2)];
   const chapters=$$('.reel div a');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  const rig=$('.rig'),pair=$('.pair'),input=$('input',pair);
+  const rig=$('.rig');
   const limit=v=>Math.max(0,Math.min(1,v));
   const ease=v=>{const x=limit(v);return x*x*(3-2*x)};
   const set=(el,properties)=>{for(const [name,value] of Object.entries(properties))el.style.setProperty('--'+name,value)};
@@ -201,8 +201,6 @@
     anchor=null;
     schedule();
   });
-  input.oninput=()=>{set(pair,{part:input.value+'%'});input.setAttribute('aria-valuetext','2006 · '+input.value+'% / 2023 · '+(100-input.value)+'%')};
-  input.oninput();
   $('#share').onclick=async e=>{
     const button=e.currentTarget;
     const url=location.href.split('#')[0];
